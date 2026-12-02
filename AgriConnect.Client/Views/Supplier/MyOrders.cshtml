@@ -1,0 +1,202 @@
+﻿@using System.Text.Json
+
+@{
+    ViewData["Title"] = "My Orders";
+
+    var orders = new List<JsonElement>();
+
+    if (ViewBag.Orders != null)
+    {
+        try
+        {
+            using var document =
+                JsonDocument.Parse(ViewBag.Orders.ToString());
+
+            if (document.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in document.RootElement.EnumerateArray())
+                {
+                    orders.Add(item.Clone());
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            ViewBag.ApiError = "Unable to read order information.";
+        }
+    }
+}
+
+<div class="container mt-4">
+
+    <h2>My Orders</h2>
+
+    <p class="text-muted">
+        View orders received from farmers and update their delivery status.
+    </p>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (ViewBag.ApiError != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.ApiError
+        </div>
+    }
+
+    @if (orders.Count == 0)
+    {
+        <div class="alert alert-info">
+            You have no orders yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-striped">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Delivery Location</th>
+                        <th>Total Amount</th>
+                        <th>Order Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var order in orders)
+                    {
+                        int orderId =
+                            order.GetProperty("orderId").GetInt32();
+
+                        string status =
+                            order.GetProperty("orderStatus").GetString()
+                            ?? "Confirmed";
+
+                        bool isCompleted =
+                            status.Equals("Delivered",
+                                StringComparison.OrdinalIgnoreCase);
+
+                        string badgeClass = status.ToLower() switch
+                        {
+                            "confirmed" => "bg-primary",
+                            "processing" => "bg-warning text-dark",
+                            "dispatched" => "bg-info text-dark",
+                            "delivered" => "bg-success",
+                            _ => "bg-secondary"
+                        };
+
+                        <tr>
+                            <td>@orderId</td>
+
+                            <td>
+                                @order.GetProperty("productName").GetString()
+                            </td>
+
+                            <td>
+                                @order.GetProperty("quantity").GetDecimal()
+                                @order.GetProperty("unit").GetString()
+                            </td>
+
+                            <td>
+                                @order.GetProperty("deliveryLocation").GetString()
+                            </td>
+
+                            <td>
+                                Rs. @order.GetProperty("totalAmount")
+                                .GetDecimal().ToString("N2")
+                            </td>
+
+                            <td>
+                                <span class="badge @badgeClass">
+                                    @status
+                                </span>
+                            </td>
+
+                            <td>
+                                @if (!isCompleted)
+                                {
+                                    <form asp-action="UpdateOrderStatus"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@orderId" />
+
+                                        <select name="orderStatus"
+                                                class="form-select form-select-sm mb-2">
+
+                                            @if (status.Equals("Confirmed",
+                                                StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <option value="Processing">
+                                                    Processing
+                                                </option>
+                                            }
+                                            else if (status.Equals("Processing",
+                                                StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <option value="Dispatched">
+                                                    Dispatched
+                                                </option>
+                                            }
+                                            else if (status.Equals("Dispatched",
+                                                StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <option value="Delivered">
+                                                    Delivered
+                                                </option>
+                                            }
+
+                                        </select>
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-primary">
+                                            Update
+                                        </button>
+
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-success">
+                                        Completed
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+    <a asp-action="Dashboard"
+       class="btn btn-secondary mt-3">
+        Back to Dashboard
+    </a>
+
+</div>

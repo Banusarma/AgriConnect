@@ -1,0 +1,278 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+
+@model AgriConnect.Client.Models.SupplyRequestViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Supply Requests";
+
+    var requests = new List<JsonElement>();
+
+    try
+    {
+        if (ViewBag.Requests != null)
+        {
+            using var document = JsonDocument.Parse(
+                ViewBag.Requests.ToString());
+
+            if (document.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                requests = JsonSerializer.Deserialize<List<JsonElement>>(
+                    ViewBag.Requests.ToString()
+                ) ?? new List<JsonElement>();
+            }
+        }
+    }
+    catch
+    {
+        requests = new List<JsonElement>();
+    }
+}
+
+<div class="container mt-4">
+
+    <h2>Supply Requests</h2>
+    <a asp-action="MyOrders"
+       class="btn btn-outline-primary mb-3">
+        My Orders
+    </a>
+    <p class="text-muted">
+        Create and manage your supply requests.
+    </p>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (ViewBag.ApiError != null)
+    {
+        <div class="alert alert-warning">
+            @ViewBag.ApiError
+        </div>
+    }
+
+    <div class="card shadow-sm p-4 mb-4">
+
+        <h4>Create New Supply Request</h4>
+
+        <form asp-action="CreateSupplyRequest" method="post">
+
+            <div class="mb-3">
+                <label asp-for="ProductName" class="form-label"></label>
+                <input asp-for="ProductName" class="form-control" />
+                <span asp-validation-for="ProductName"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Quantity" class="form-label"></label>
+                <input asp-for="Quantity" class="form-control" />
+                <span asp-validation-for="Quantity"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Unit" class="form-label"></label>
+                <input asp-for="Unit" class="form-control" />
+                <span asp-validation-for="Unit"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DeliveryLocation" class="form-label"></label>
+                <input asp-for="DeliveryLocation" class="form-control" />
+                <span asp-validation-for="DeliveryLocation"
+                      class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="District" class="form-label"></label>
+
+                <select asp-for="District" class="form-select">
+                    <option value="">-- Select District --</option>
+                    <option value="Ampara">Ampara</option>
+                    <option value="Anuradhapura">Anuradhapura</option>
+                    <option value="Badulla">Badulla</option>
+                    <option value="Batticaloa">Batticaloa</option>
+                    <option value="Colombo">Colombo</option>
+                    <option value="Galle">Galle</option>
+                    <option value="Gampaha">Gampaha</option>
+                    <option value="Hambantota">Hambantota</option>
+                    <option value="Jaffna">Jaffna</option>
+                    <option value="Kalutara">Kalutara</option>
+                    <option value="Kandy">Kandy</option>
+                    <option value="Kegalle">Kegalle</option>
+                    <option value="Kilinochchi">Kilinochchi</option>
+                    <option value="Kurunegala">Kurunegala</option>
+                    <option value="Mannar">Mannar</option>
+                    <option value="Matale">Matale</option>
+                    <option value="Matara">Matara</option>
+                    <option value="Monaragala">Monaragala</option>
+                    <option value="Mullaitivu">Mullaitivu</option>
+                    <option value="Nuwara Eliya">Nuwara Eliya</option>
+                    <option value="Polonnaruwa">Polonnaruwa</option>
+                    <option value="Puttalam">Puttalam</option>
+                    <option value="Ratnapura">Ratnapura</option>
+                    <option value="Trincomalee">Trincomalee</option>
+                    <option value="Vavuniya">Vavuniya</option>
+                </select>
+
+                <span asp-validation-for="District" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PreferredDate" class="form-label"></label>
+                <input asp-for="PreferredDate"
+                       type="date"
+                       class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description"
+                          class="form-control"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Submit Request
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="card shadow-sm p-4">
+
+        <h4>My Supply Requests</h4>
+
+        @if (requests.Count == 0)
+        {
+            <p class="text-muted mt-3">
+                You have not submitted any supply requests yet.
+            </p>
+        }
+        else
+        {
+            <div class="table-responsive mt-3">
+
+                <table class="table table-bordered table-striped">
+
+                    <thead class="table-success">
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit</th>
+                            <th>Delivery Location</th>
+                            <th>District</th>
+                            <th>Preferred Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var request in requests)
+                        {
+                            var requestId = request.GetProperty("requestId").GetInt32();
+
+                            <tr>
+                                <td>
+                                    @request.GetProperty("productName").GetString()
+                                </td>
+
+                                <td>
+                                    @request.GetProperty("quantity")
+                                </td>
+
+                                <td>
+                                    @request.GetProperty("unit").GetString()
+                                </td>
+
+                                <td>
+                                    @request.GetProperty("deliveryLocation").GetString()
+                                </td>
+                                <td>
+                                    @request.GetProperty("district").GetString()
+                                </td>
+                                <td>
+                                    @(request.GetProperty("preferredDate").ValueKind == JsonValueKind.Null
+                                        ? "-"
+                                        : DateTime.Parse(
+                                            request.GetProperty("preferredDate").ToString()
+                                          ).ToString("yyyy-MM-dd"))
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-warning text-dark">
+                                        @request.GetProperty("requestStatus").GetString()
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    
+                                    <td>
+                                        <div class="supply-request-actions">
+
+                                            <a asp-action="EditSupplyRequest"
+                                               asp-route-id="@requestId"
+                                               class="btn btn-sm btn-primary">
+                                                Edit
+                                            </a>
+
+                                            <a asp-controller="Farmer"
+                                               asp-action="ViewQuotations"
+                                               asp-route-requestId="@requestId"
+                                               class="btn btn-sm btn-info">
+                                                Compare Quotations
+                                            </a>
+
+                                            <form asp-action="DeleteSupplyRequest"
+                                                  asp-route-id="@requestId"
+                                                  method="post"
+                                                  class="supply-request-delete-form"
+                                                  onsubmit="return confirm('Are you sure you want to delete this supply request?');">
+
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    Delete
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+
+
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

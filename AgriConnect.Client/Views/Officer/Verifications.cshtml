@@ -1,0 +1,299 @@
+﻿@model AgriConnect.Client.Models.SupplyVerificationViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Supply Verifications";
+
+    var requests = new List<JsonElement>();
+    var quotations = new List<JsonElement>();
+    var verifications = new List<JsonElement>();
+
+    // Safely read a JSON property
+    string GetJsonValue(JsonElement element, string property)
+    {
+        if (element.ValueKind == JsonValueKind.Object &&
+            element.TryGetProperty(property, out var value) &&
+            value.ValueKind != JsonValueKind.Null &&
+            value.ValueKind != JsonValueKind.Undefined)
+        {
+            return value.ToString();
+        }
+
+        return "-";
+    }
+
+    // Safely format dates
+    string GetFormattedDate(JsonElement element, string property, string format)
+    {
+        var value = GetJsonValue(element, property);
+
+        if (value == "-" ||
+            !DateTime.TryParse(value, out var parsedDate))
+        {
+            return "-";
+        }
+
+        return parsedDate.ToString(format);
+    }
+
+    try
+    {
+        if (ViewBag.Requests != null)
+        {
+            requests = JsonSerializer.Deserialize<List<JsonElement>>(
+                ViewBag.Requests.ToString()
+            ) ?? new List<JsonElement>();
+        }
+
+        if (ViewBag.Quotations != null)
+        {
+            quotations = JsonSerializer.Deserialize<List<JsonElement>>(
+                ViewBag.Quotations.ToString()
+            ) ?? new List<JsonElement>();
+        }
+
+        if (ViewBag.Verifications != null)
+        {
+            verifications = JsonSerializer.Deserialize<List<JsonElement>>(
+                ViewBag.Verifications.ToString()
+            ) ?? new List<JsonElement>();
+        }
+    }
+    catch
+    {
+        requests = new List<JsonElement>();
+        quotations = new List<JsonElement>();
+        verifications = new List<JsonElement>();
+    }
+}
+
+<h2>Supply Verifications</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (ViewBag.ApiError != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.ApiError
+    </div>
+}
+
+@if (ViewBag.OfficerDistrict != null)
+{
+    <p>
+        <strong>Assigned District:</strong> @ViewBag.OfficerDistrict
+    </p>
+}
+
+<hr />
+
+<h4>Farmers' Supply Requests</h4>
+
+@if (requests.Count > 0)
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Farmer ID</th>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                    <th>District</th>
+                    <th>Delivery Location</th>
+                    <th>Preferred Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var request in requests)
+                {
+                    <tr>
+                        <td>@GetJsonValue(request, "requestId")</td>
+                        <td>@GetJsonValue(request, "farmerId")</td>
+                        <td>@GetJsonValue(request, "productName")</td>
+                        <td>@GetJsonValue(request, "quantity")</td>
+                        <td>@GetJsonValue(request, "unit")</td>
+                        <td>@GetJsonValue(request, "district")</td>
+                        <td>@GetJsonValue(request, "deliveryLocation")</td>
+                        <td>
+                            @GetFormattedDate(request, "preferredDate", "yyyy-MM-dd")
+                        </td>
+                        <td>@GetJsonValue(request, "requestStatus")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="text-muted">
+        No supply requests available in your district.
+    </p>
+}
+
+<hr />
+
+<h4>Supplier Quotations</h4>
+
+@if (quotations.Count > 0)
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Response ID</th>
+                    <th>Request ID</th>
+                    <th>Supplier ID</th>
+                    <th>Offered Price</th>
+                    <th>Available Quantity</th>
+                    <th>Estimated Delivery (Days)</th>
+                    <th>Delivery Charge</th>
+                    <th>Supplier Message</th>
+                    <th>Response Status</th>
+                    <th>Verification</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var quotation in quotations)
+                {
+                    <tr>
+                        <td>@GetJsonValue(quotation, "responseId")</td>
+
+                        <td>@GetJsonValue(quotation, "requestId")</td>
+
+                        <td>@GetJsonValue(quotation, "supplierId")</td>
+
+                        <td>@GetJsonValue(quotation, "offeredPrice")</td>
+
+                        <td>@GetJsonValue(quotation, "availableQuantity")</td>
+
+                        <td>@GetJsonValue(quotation, "estimatedDeliveryDays")</td>
+
+                        <td>@GetJsonValue(quotation, "deliveryCharge")</td>
+
+                        <td>@GetJsonValue(quotation, "responseMessage")</td>
+
+                        <td>@GetJsonValue(quotation, "responseStatus")</td>
+
+                        <td>
+                            <form asp-action="CreateVerification"
+                                  method="post"
+                                  style="width:180px; max-width:180px; padding:10px; margin:0 auto; background:transparent; box-shadow:none; border:none; border-radius:0;">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="RequestId"
+                                       value="@GetJsonValue(quotation, "requestId")" />
+
+                                <input type="hidden"
+                                       name="ResponseId"
+                                       value="@GetJsonValue(quotation, "responseId")" />
+
+                                <div class="mb-2">
+                                    <select name="VerificationStatus"
+                                            class="form-control"
+                                            required>
+                                        <option value="Pending">Pending</option>
+                                        <option value="Verified">Verified</option>
+                                        <option value="Rejected">Rejected</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-2">
+                                    <textarea name="VerificationRemarks"
+                                              class="form-control"
+                                              placeholder="Enter verification remarks"
+                                              rows="2"></textarea>
+                                </div>
+
+                                <button type="submit"
+                                        class="btn btn-success btn-sm"
+                                        style="width:100%; height:auto; padding:7px 8px; margin:0; font-size:13px;">
+                                    Submit Verification
+                                </button>
+
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="text-muted">
+        No supplier quotations are available for your district's requests.
+    </p>
+}
+
+<hr />
+
+<h4>My Verification History</h4>
+
+@if (verifications.Count > 0)
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Verification ID</th>
+                    <th>Request ID</th>
+                    <th>Response ID</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                    <th>Verified Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var verification in verifications)
+                {
+                    <tr>
+                        <td>@GetJsonValue(verification, "verificationId")</td>
+
+                        <td>@GetJsonValue(verification, "requestId")</td>
+
+                        <td>@GetJsonValue(verification, "responseId")</td>
+
+                        <td>@GetJsonValue(verification, "verificationStatus")</td>
+
+                        <td>@GetJsonValue(verification, "verificationRemarks")</td>
+
+                        <td>
+                            @GetFormattedDate(
+                                verification,
+                                "verifiedAt",
+                                "yyyy-MM-dd HH:mm"
+                            )
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <p class="text-muted">
+        You have not submitted any verifications yet.
+    </p>
+}

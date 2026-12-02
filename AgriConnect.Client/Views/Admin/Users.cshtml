@@ -1,0 +1,206 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+
+
+
+@using System.Text.Json
+@{
+    ViewData["Title"] = "User Management";
+
+    var usersJson = ViewBag.Users?.ToString() ?? "[]";
+    JsonDocument? usersDocument = null;
+
+    try
+    {
+        usersDocument = JsonDocument.Parse(usersJson);
+    }
+    catch
+    {
+        usersDocument = JsonDocument.Parse("[]");
+    }
+}
+
+<h2>User Management</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (ViewBag.ApiError != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.ApiError
+    </div>
+}
+
+<h4>Create New Account</h4>
+
+<form asp-controller="Admin"
+      asp-action="CreateUser"
+      method="post">
+
+    <div class="mb-3">
+        <label class="form-label">User Role</label>
+        <select id="UserRole" name="UserRole"
+                class="form-select" required
+                onchange="showRoleFields()">
+            <option value="">Select Role</option>
+            <option value="Farmer">Farmer</option>
+            <option value="Supplier">Supplier</option>
+            <option value="Officer">Officer</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" name="Email"
+               class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" name="Password"
+               class="form-control" minlength="8" required />
+    </div>
+
+    <div id="nameField" class="mb-3" style="display:none;">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="FullName"
+               id="FullName" class="form-control" />
+    </div>
+
+    <div id="supplierFields" style="display:none;">
+        <div class="mb-3">
+            <label class="form-label">Company Name</label>
+            <input type="text" name="CompanyName"
+                   id="CompanyName" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Contact Person</label>
+            <input type="text" name="ContactPerson"
+                   id="ContactPerson" class="form-control" />
+        </div>
+    </div>
+
+    <div id="phoneField" class="mb-3" style="display:none;">
+        <label class="form-label">Phone</label>
+        <input type="text" name="Phone"
+               id="Phone" class="form-control" />
+    </div>
+
+    <div id="addressField" class="mb-3" style="display:none;">
+        <label class="form-label">Address</label>
+        <input type="text" name="Address"
+               id="Address" class="form-control" />
+    </div>
+
+    <div id="districtField" class="mb-3" style="display:none;">
+        <label class="form-label">District</label>
+        <input type="text" name="District"
+               id="District" class="form-control" />
+    </div>
+
+    <div id="designationField" class="mb-3" style="display:none;">
+        <label class="form-label">Designation</label>
+        <input type="text" name="Designation"
+               id="Designation" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Create Account
+    </button>
+</form>
+
+<hr />
+
+<h4>Registered Users</h4>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Role</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Registration Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (usersDocument != null)
+            {
+                foreach (var user in usersDocument.RootElement.EnumerateArray())
+                {
+                    <tr>
+                        <td>@user.GetProperty("userManagementId").ToString()</td>
+                        <td>@user.GetProperty("userRole").ToString()</td>
+                        <td>@user.GetProperty("fullName").ToString()</td>
+                        <td>@user.GetProperty("email").ToString()</td>
+                        <td>
+                            @if (user.TryGetProperty("registrationDate", out var date))
+                            {
+                                @date.ToString()
+                            }
+                        </td>
+                        <td>@user.GetProperty("accountStatus").ToString()</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function showRoleFields() {
+        const role = document.getElementById("UserRole").value;
+
+        const nameField = document.getElementById("nameField");
+        const supplierFields = document.getElementById("supplierFields");
+        const phoneField = document.getElementById("phoneField");
+        const addressField = document.getElementById("addressField");
+        const districtField = document.getElementById("districtField");
+        const designationField = document.getElementById("designationField");
+
+        const fullName = document.getElementById("FullName");
+        const companyName = document.getElementById("CompanyName");
+        const contactPerson = document.getElementById("ContactPerson");
+
+        nameField.style.display =
+            (role === "Farmer" || role === "Officer") ? "block" : "none";
+
+        supplierFields.style.display =
+            role === "Supplier" ? "block" : "none";
+
+        phoneField.style.display = role ? "block" : "none";
+        districtField.style.display = role ? "block" : "none";
+
+        addressField.style.display =
+            (role === "Farmer" || role === "Supplier") ? "block" : "none";
+
+        designationField.style.display =
+            role === "Officer" ? "block" : "none";
+
+        fullName.required = role === "Farmer" || role === "Officer";
+        companyName.required = role === "Supplier";
+        contactPerson.required = role === "Supplier";
+    }
+
+    showRoleFields();
+</script>

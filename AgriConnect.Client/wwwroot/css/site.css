@@ -1,0 +1,327 @@
+
+/* Compact buttons everywhere */
+.btn,
+button.btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    border-radius: 5px !important;
+    margin: 3px !important;
+    white-space: nowrap;
+}
+
+/* Compact buttons inside tables */
+.table td .btn {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 5px 10px !important;
+    font-size: 13px !important;
+}
+
+/* Remove large form styling from table action forms */
+.table td form {
+    display: inline-block !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 3px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+/* Keep action buttons aligned */
+.table td:last-child {
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* Supply Request action buttons */
+.supply-request-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+    /* Individual action buttons */
+    .supply-request-actions .btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: auto !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 5px 11px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+        white-space: nowrap;
+    }
+
+/* Remove global form styling from Delete form */
+.supply-request-delete-form {
+    display: inline-flex !important;
+    align-items: center;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+    .supply-request-actions {
+        flex-wrap: wrap;
+    }
+}
+
+/* Compact Officer Verification Forms */
+.verification-form {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 180px !important;
+    max-width: 180px !important;
+    padding: 10px !important;
+    margin: 0 auto !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 5px !important;
+}
+
+    /* Verification dropdown */
+    .verification-form select {
+        width: 100%;
+        height: 36px;
+        padding: 5px 8px;
+        font-size: 13px;
+    }
+
+    /* Verification remarks */
+    .verification-form textarea {
+        width: 100%;
+        min-height: 55px;
+        padding: 6px 8px;
+        font-size: 13px;
+        resize: vertical;
+    }
+
+    /* Submit button */
+    .verification-form .btn {
+        width: 100% !important;
+        min-height: 36px !important;
+        height: auto !important;
+        padding: 7px 8px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        line-height: 1.3;
+    }
+
+/* Verification table column */
+.table td:last-child {
+    min-width: 200px;
+    vertical-align: middle;
+}
+
+/* Fix Logout form in navigation bar */
+.navbar form {
+    display: inline-flex !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+}
+
+    /* Make Logout button compact */
+    .navbar form button,
+    .navbar form .btn {
+        width: auto !important;
+        height: 34px !important;
+        padding: 5px 12px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+    }
+
+/* Compact action buttons inside tables */
+.table-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+/* Remove global form styling from table Delete forms */
+.table-action-form {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+}
+
+/* Keep Edit and Delete buttons compact */
+.table-action-buttons .btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    min-width: 60px;
+    height: 34px !important;
+    padding: 5px 12px !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap;
+}
+
+/* FINAL FIX: Supplier table Edit/Delete buttons */
+
+.table td .table-action-buttons {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+}
+
+    /* Override the global form styling */
+    .table td .table-action-buttons form {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+    }
+
+    /* Compact Edit and Delete buttons */
+    .table td .table-action-buttons .btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: auto !important;
+        min-width: 60px !important;
+        height: 34px !important;
+        padding: 5px 12px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
+    }
+
+/* Fix oversized Logout form */
+.navbar form,
+.navbar .navbar-nav form,
+.navbar .nav-item form {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+}
+
+    /* Compact Logout button */
+    .navbar form button,
+    .navbar form input[type="submit"] {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: auto !important;
+        min-width: 65px !important;
+        height: 34px !important;
+        padding: 5px 12px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+    }
+/* Admin Logout form */
+.admin-layout .navbar form,
+.admin-navbar form,
+.navbar form {
+    display: inline-flex !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+    /* Admin Logout button */
+    .admin-layout .navbar form button,
+    .admin-navbar form button,
+    .navbar form button {
+        width: auto !important;
+        min-width: 65px !important;
+        height: 34px !important;
+        padding: 5px 12px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+    }
+/* Farmer Logout form */
+.farmer-layout .navbar form,
+.farmer-navbar form,
+.navbar form {
+    display: inline-flex !important;
+    align-items: center !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+    /* Farmer Logout button */
+    .farmer-layout .navbar form button,
+    .farmer-navbar form button,
+    .navbar form button {
+        width: auto !important;
+        min-width: 65px !important;
+        height: 34px !important;
+        padding: 5px 12px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+        line-height: 1.2 !important;
+    }

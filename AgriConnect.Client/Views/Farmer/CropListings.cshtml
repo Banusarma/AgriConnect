@@ -1,0 +1,229 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@model AgriConnect.Client.Models.CropListingViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Crop Listings";
+
+    var crops = new List<JsonElement>();
+
+    try
+    {
+        if (ViewBag.Crops != null)
+        {
+            crops = JsonSerializer.Deserialize<List<JsonElement>>(
+                ViewBag.Crops.ToString()
+            ) ?? new List<JsonElement>();
+        }
+    }
+    catch
+    {
+        crops = new List<JsonElement>();
+    }
+}
+
+<div class="container mt-4">
+
+    <h2>Crop Listings</h2>
+
+    <p class="text-muted">
+        Create and manage your crop listings.
+    </p>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (ViewBag.ApiError != null)
+    {
+        <div class="alert alert-warning">
+            @ViewBag.ApiError
+        </div>
+    }
+
+    <div class="card shadow-sm p-4 mb-4">
+
+        <h4>Create New Crop Listing</h4>
+
+        <form asp-action="CreateCropListing" method="post">
+
+            <div class="mb-3">
+                <label asp-for="CropName" class="form-label"></label>
+                <input asp-for="CropName" class="form-control" />
+                <span asp-validation-for="CropName"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="QuantityAvailable"
+                       class="form-label"></label>
+                <input asp-for="QuantityAvailable"
+                       class="form-control" />
+                <span asp-validation-for="QuantityAvailable"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Unit" class="form-label"></label>
+                <input asp-for="Unit" class="form-control" />
+                <span asp-validation-for="Unit"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PricePerUnit"
+                       class="form-label"></label>
+                <input asp-for="PricePerUnit"
+                       class="form-control" />
+                <span asp-validation-for="PricePerUnit"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label"></label>
+                <input asp-for="Location" class="form-control" />
+                <span asp-validation-for="Location"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="HarvestDate"
+                       class="form-label"></label>
+                <input asp-for="HarvestDate"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="HarvestDate"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Create Listing
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="card shadow-sm p-4">
+
+        <h4>My Crop Listings</h4>
+
+        @if (crops.Count == 0)
+        {
+            <p class="text-muted mt-3">
+                You have not created any crop listings yet.
+            </p>
+        }
+        else
+        {
+            <div class="table-responsive mt-3">
+
+                <table class="table table-bordered table-striped">
+
+                    <thead class="table-success">
+                        <tr>
+                            <th>Crop Name</th>
+                            <th>Available Quantity</th>
+                            <th>Unit</th>
+                            <th>Price Per Unit</th>
+                            <th>Location</th>
+                            <th>Harvest Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var crop in crops)
+                        {
+                            var cropId = crop.GetProperty(
+                                "cropListingId").GetInt32();
+
+                            <tr>
+
+                                <td>
+                                    @crop.GetProperty("cropName").GetString()
+                                </td>
+
+                                <td>
+                                    @crop.GetProperty("quantityAvailable")
+                                </td>
+
+                                <td>
+                                    @crop.GetProperty("unit").GetString()
+                                </td>
+
+                                <td>
+                                    @(crop.GetProperty("pricePerUnit").ValueKind == JsonValueKind.Null
+                                        ? "-"
+                                        : crop.GetProperty("pricePerUnit").ToString())
+                                </td>
+
+                                <td>
+                                    @crop.GetProperty("location").GetString()
+                                </td>
+
+                                <td>
+                                    @(crop.GetProperty("harvestDate").ValueKind == JsonValueKind.Null
+                                        ? "-"
+                                        : DateTime.Parse(
+                                            crop.GetProperty("harvestDate").ToString()
+                                          ).ToString("yyyy-MM-dd"))
+                                </td>
+
+                                <td>
+                                    <div class="d-flex gap-2">
+
+                                        <a asp-action="EditCropListing"
+                                           asp-route-id="@cropId"
+                                           class="btn btn-sm btn-primary">
+                                            Edit
+                                        </a>
+
+                                        <form asp-action="DeleteCropListing"
+                                              asp-route-id="@cropId"
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to delete this crop listing?');">
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-danger">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

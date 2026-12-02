@@ -1,0 +1,171 @@
+﻿@using System.Text.Json
+
+@{
+    ViewData["Title"] = "My Orders";
+
+    JsonDocument? document = null;
+    JsonElement orders = default;
+    bool validJson = true;
+
+    try
+    {
+        var ordersJson = ViewBag.Orders as string ?? "[]";
+        document = JsonDocument.Parse(ordersJson);
+        orders = document.RootElement;
+    }
+    catch
+    {
+        validJson = false;
+    }
+}
+
+<div class="container mt-4">
+
+    <h2>My Orders</h2>
+
+    <p class="text-muted">
+        View your confirmed agricultural supply orders.
+    </p>
+
+    <a asp-action="SupplyRequests"
+       class="btn btn-secondary mb-3">
+        Back to Supply Requests
+    </a>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (ViewBag.ApiError != null)
+    {
+        <div class="alert alert-warning">
+            @ViewBag.ApiError
+        </div>
+    }
+
+    @if (!validJson)
+    {
+        <div class="alert alert-danger">
+            Unable to read order information.
+        </div>
+    }
+    else if (orders.ValueKind != JsonValueKind.Array ||
+             orders.GetArrayLength() == 0)
+    {
+        <div class="alert alert-info">
+            You haven't placed any orders yet.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-striped">
+
+                <thead class="table-success">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Supplier ID</th>
+                        <th>Price Per Unit</th>
+                        <th>Delivery Charge</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var order in orders.EnumerateArray())
+                    {
+                        var status =
+                            order.GetProperty("orderStatus").GetString() ?? "Unknown";
+
+                        string badgeClass =
+                            status.Equals("Delivered", StringComparison.OrdinalIgnoreCase)
+                                ? "bg-success"
+                                : status.Equals("Dispatched", StringComparison.OrdinalIgnoreCase)
+                                    ? "bg-info text-dark"
+                                    : status.Equals("Processing", StringComparison.OrdinalIgnoreCase)
+                                        ? "bg-warning text-dark"
+                                        : "bg-primary";
+
+                        <tr>
+                            <td>
+                                @order.GetProperty("orderId").GetInt32()
+                            </td>
+
+                            <td>
+                                @order.GetProperty("productName").GetString()
+                            </td>
+
+                            <td>
+                                @order.GetProperty("quantity")
+                                @order.GetProperty("unit").GetString()
+                            </td>
+
+                            <td>
+                                @order.GetProperty("supplierId").GetInt32()
+                            </td>
+
+                            <td>
+                                Rs. @order.GetProperty("pricePerUnit").GetDecimal().ToString("N2")
+                            </td>
+
+                            <td>
+                                Rs. @order.GetProperty("deliveryCharge").GetDecimal().ToString("N2")
+                            </td>
+
+                            <td>
+                                <strong>
+                                    Rs. @order.GetProperty("totalAmount").GetDecimal().ToString("N2")
+                                </strong>
+                            </td>
+
+                            <td>
+                                <span class="badge @badgeClass">
+                                    @status
+                                </span>
+                            </td>
+
+                            <td>
+                                @{
+                                    var dateValue = order.GetProperty("createdAt").GetString();
+
+                                    if (DateTime.TryParse(dateValue, out DateTime orderDate))
+                                    {
+                                        @orderDate.ToString("dd MMM yyyy")
+                                    }
+                                    else
+                                    {
+                                        @("N/A")
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>
+
+@{
+    document?.Dispose();
+}

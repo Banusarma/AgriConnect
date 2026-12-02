@@ -1,0 +1,159 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Order Transactions";
+
+    var ordersJson = ViewBag.Orders?.ToString() ?? "[]";
+
+    JsonDocument? ordersDocument = null;
+
+    try
+    {
+        ordersDocument = JsonDocument.Parse(ordersJson);
+    }
+    catch
+    {
+        ordersDocument = JsonDocument.Parse("[]");
+    }
+}
+
+<h2>Order Transactions</h2>
+
+@if (ViewBag.ApiError != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.ApiError
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Total Orders</h5>
+        <h3>
+            @(ordersDocument.RootElement.ValueKind == JsonValueKind.Array
+                ? ordersDocument.RootElement.GetArrayLength()
+                : 0)
+        </h3>
+    </div>
+</div>
+
+<h4>All Orders</h4>
+
+<div class="mb-3">
+    <input type="text"
+           id="orderSearch"
+           class="form-control"
+           placeholder="Search by Order ID, Product, Farmer or Supplier..." />
+</div>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped"
+           id="ordersTable">
+
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Farmer ID</th>
+                <th>Supplier ID</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Price Per Unit</th>
+                <th>Delivery Charge</th>
+                <th>Total Amount</th>
+                <th>Order Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @if (ordersDocument.RootElement.ValueKind == JsonValueKind.Array &&
+                 ordersDocument.RootElement.GetArrayLength() > 0)
+            {
+                foreach (var order in ordersDocument.RootElement.EnumerateArray())
+                {
+                    <tr>
+                        <td>@order.GetProperty("orderId").ToString()</td>
+                        <td>@order.GetProperty("farmerId").ToString()</td>
+                        <td>@order.GetProperty("supplierId").ToString()</td>
+                        <td>@order.GetProperty("productName").ToString()</td>
+                        <td>
+                            @order.GetProperty("quantity").ToString()
+                            @order.GetProperty("unit").ToString()
+                        </td>
+                        <td>
+                            Rs. @order.GetProperty("pricePerUnit").ToString()
+                        </td>
+                        <td>
+                            Rs. @order.GetProperty("deliveryCharge").ToString()
+                        </td>
+                        <td>
+                            <strong>
+                                Rs. @order.GetProperty("totalAmount").ToString()
+                            </strong>
+                        </td>
+                        <td>
+                            @if (DateTime.TryParse(
+                                order.GetProperty("createdAt").ToString(),
+                                out DateTime orderDate))
+                            {
+                                @orderDate.ToLocalTime().ToString("yyyy-MM-dd")
+                            }
+                        </td>
+                        <td>
+                            @{
+                                string status = order.GetProperty("orderStatus").ToString();
+
+                                string badgeClass = status switch
+                                {
+                                    "Confirmed" => "bg-primary",
+                                    "Processing" => "bg-info text-dark",
+                                    "Dispatched" => "bg-warning text-dark",
+                                    "Delivered" => "bg-success",
+                                    _ => "bg-secondary"
+                                };
+                            }
+
+                            <span class="badge @badgeClass">
+                                @status
+                            </span>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="10" class="text-center">
+                        No orders found.
+                    </td>
+                </tr>
+            }
+        </tbody>
+
+    </table>
+</div>
+
+<script>
+    document.getElementById("orderSearch").addEventListener("input", function () {
+        const searchValue = this.value.toLowerCase();
+
+        const rows = document.querySelectorAll("#ordersTable tbody tr");
+
+        rows.forEach(row => {
+            row.style.display =
+                row.innerText.toLowerCase().includes(searchValue)
+                    ? ""
+                    : "none";
+        });
+    });
+</script>
+
+@{
+    ordersDocument.Dispose();
+}

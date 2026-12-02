@@ -1,0 +1,36 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center mt-5">
+
+    <h1 class="display-4">Welcome to AgriConnect</h1>
+
+    <p class="lead mt-3">
+        Connecting Farmers, Suppliers and Agriculture Officers.
+    </p>
+
+    <p class="text-muted mt-3">
+        AgriConnect is an agriculture management system that helps
+        farmers manage crop listings and supply requests, allows
+        suppliers to provide product offers, and supports officers
+        in verifying agricultural supply requests.
+    </p>
+
+    <div class="mt-4">
+
+        <a asp-controller="Account"
+           asp-action="Login"
+           class="btn btn-success btn-lg">
+            Login
+        </a>
+
+        <a asp-controller="Account"
+           asp-action="Register"
+           class="btn btn-outline-success btn-lg">
+            Farmer Registration
+        </a>
+
+    </div>
+
+</div>

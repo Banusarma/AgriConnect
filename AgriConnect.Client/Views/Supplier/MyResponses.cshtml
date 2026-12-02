@@ -1,0 +1,195 @@
+﻿@using System.Text.Json
+
+@{
+    ViewData["Title"] = "My Submitted Responses";
+
+    var responses = new List<JsonElement>();
+
+    try
+    {
+        if (ViewBag.Responses != null)
+        {
+            using var document =
+                JsonDocument.Parse(ViewBag.Responses.ToString());
+
+            if (document.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in document.RootElement.EnumerateArray())
+                {
+                    responses.Add(item.Clone());
+                }
+            }
+        }
+    }
+    catch (JsonException)
+    {
+        ViewBag.ApiError = "Unable to read submitted responses.";
+    }
+}
+
+<h2>My Submitted Responses</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (ViewBag.ApiError != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.ApiError
+    </div>
+}
+
+@if (responses.Count > 0)
+{
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-striped">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Response ID</th>
+                    <th>Request ID</th>
+                    <th>Offered Price</th>
+                    <th>Available Quantity</th>
+                    <th>Delivery Days</th>
+                    <th>Delivery Charge</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Created Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var response in responses)
+                {
+                    var responseId =
+                        response.GetProperty("responseId").GetInt32();
+
+                    var status =
+                        response.GetProperty("responseStatus").GetString()
+                        ?? "Pending";
+
+                    bool isPending = status.Equals(
+                        "Pending",
+                        StringComparison.OrdinalIgnoreCase);
+
+                    string badgeClass = status.ToLower() switch
+                    {
+                        "pending" => "bg-warning text-dark",
+                        "verified" => "bg-success",
+                        "rejected" => "bg-danger",
+                        _ => "bg-secondary"
+                    };
+
+                    string createdDate = "-";
+
+                    if (response.TryGetProperty("createdAt", out var dateElement)
+                        && DateTime.TryParse(
+                            dateElement.ToString(),
+                            out var parsedDate))
+                    {
+                        createdDate = parsedDate.ToString("dd MMM yyyy, HH:mm");
+                    }
+
+                    <tr>
+
+                        <td>@responseId</td>
+
+                        <td>
+                            @response.GetProperty("requestId").ToString()
+                        </td>
+
+                        <td>
+                            Rs. @response.GetProperty("offeredPrice").ToString()
+                        </td>
+
+                        <td>
+                            @response.GetProperty("availableQuantity").ToString()
+                        </td>
+
+                        <td>
+                            @response.GetProperty("estimatedDeliveryDays").ToString()
+                        </td>
+
+                        <td>
+                            Rs. @response.GetProperty("deliveryCharge").ToString()
+                        </td>
+
+                        <td>
+                            @(response.TryGetProperty("responseMessage", out var message)
+                                ? message.ToString()
+                                : "-")
+                        </td>
+
+                        <td>
+                            <span class="badge @badgeClass">
+                                @status
+                            </span>
+                        </td>
+
+                        <td>@createdDate</td>
+
+                        <td>
+                            @if (isPending)
+                            {
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+
+                                    <a asp-action="EditResponse"
+                                       asp-route-id="@responseId"
+                                       class="btn btn-primary btn-sm"
+                                       style="height:34px; padding:5px 12px; margin:0; white-space:nowrap;">
+                                        Edit
+                                    </a>
+
+                                    <form asp-action="DeleteResponse"
+                                          method="post"
+                                          class="table-action-form">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden" name="id" value="@responseId" />
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm"
+                                                style="height:34px; padding:5px 12px; margin:0; white-space:nowrap;">
+                                            Delete
+                                        </button>
+                                    </form>
+
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Locked</span>
+                            }
+                        </td>
+
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+}
+else
+{
+    <p class="text-muted">
+        You have not submitted any responses yet.
+    </p>
+}

@@ -1,0 +1,104 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AgriConnect.Client.Models.SupplierResponseViewModel
+
+@{
+    ViewData["Title"] = "Edit Supplier Response";
+}
+
+<h2>Edit Supplier Response</h2>
+
+<p class="text-muted">
+    Update your quotation before it is verified by an Agriculture Officer.
+</p>
+
+<form asp-action="EditResponse"
+      asp-route-id="@ViewBag.ResponseId"
+      method="post">
+
+    <input type="hidden" asp-for="RequestId" />
+
+    <div class="mb-3">
+        <label class="form-label">Request ID</label>
+        <input value="@Model.RequestId"
+               class="form-control"
+               readonly />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="OfferedPrice" class="form-label">
+            Offered Price
+        </label>
+
+        <input asp-for="OfferedPrice"
+               type="number"
+               step="0.01"
+               class="form-control" />
+
+        <span asp-validation-for="OfferedPrice"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="AvailableQuantity" class="form-label">
+            Available Quantity
+        </label>
+
+        <input asp-for="AvailableQuantity"
+               type="number"
+               step="0.01"
+               class="form-control" />
+
+        <span asp-validation-for="AvailableQuantity"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="EstimatedDeliveryDays" class="form-label">
+            Estimated Delivery Days
+        </label>
+
+        <input asp-for="EstimatedDeliveryDays"
+               type="number"
+               class="form-control" />
+
+        <span asp-validation-for="EstimatedDeliveryDays"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DeliveryCharge" class="form-label">
+            Delivery Charge
+        </label>
+
+        <input asp-for="DeliveryCharge"
+               type="number"
+               step="0.01"
+               class="form-control" />
+
+        <span asp-validation-for="DeliveryCharge"
+              class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ResponseMessage" class="form-label">
+            Response Message
+        </label>
+
+        <textarea asp-for="ResponseMessage"
+                  class="form-control"
+                  rows="3"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Save Changes
+    </button>
+
+    <a asp-action="MyResponses" class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>

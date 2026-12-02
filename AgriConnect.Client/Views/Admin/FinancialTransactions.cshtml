@@ -1,0 +1,394 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Financial Transactions";
+
+    JsonDocument? document = null;
+    JsonElement transactions = default;
+    string? error = ViewBag.ApiError as string;
+
+    try
+    {
+        string json = ViewBag.Transactions?.ToString() ?? "[]";
+        document = JsonDocument.Parse(json);
+        transactions = document.RootElement;
+    }
+    catch
+    {
+        error = "Unable to read financial transaction records.";
+    }
+
+    int transactionCount =
+        transactions.ValueKind == JsonValueKind.Array
+            ? transactions.GetArrayLength()
+            : 0;
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Financial Transactions</h2>
+            <p class="text-muted mb-0">
+                Manage and monitor AgriConnect payment records.
+            </p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="Dashboard"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-danger">
+            @error
+        </div>
+    }
+
+    <!-- Create Payment Form -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Record a New Payment</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="Admin"
+                  asp-action="CreateFinancialTransaction"
+                  method="post">
+
+                <div class="row">
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Order ID</label>
+                        <input type="number"
+                               name="orderId"
+                               class="form-control"
+                               min="1"
+                               required
+                               placeholder="Enter Order ID" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Payment Amount</label>
+                        <input type="number"
+                               name="amount"
+                               class="form-control"
+                               min="0.01"
+                               step="0.01"
+                               required
+                               placeholder="Enter amount" />
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <select name="paymentMethod"
+                                class="form-select"
+                                required>
+                            <option value="">Select Method</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Bank Transfer">Bank Transfer</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Reference Number</label>
+                        <input type="text"
+                               name="referenceNumber"
+                               class="form-control"
+                               maxlength="100"
+                               placeholder="Optional" />
+                    </div>
+
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description"
+                                  class="form-control"
+                                  rows="2"
+                                  maxlength="500"
+                                  placeholder="Optional payment description"></textarea>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    Record Payment
+                </button>
+
+                <small class="text-muted ms-2">
+                    New payments are initially recorded as Pending.
+                </small>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Transaction Summary -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Transactions</h6>
+                    <h3 class="fw-bold">@transactionCount</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Records -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="fw-bold mb-0">Transaction Records</h5>
+                </div>
+
+                <div class="col-md-6 mt-3 mt-md-0">
+                    <input type="text"
+                           id="transactionSearch"
+                           class="form-control"
+                           placeholder="Search transactions..." />
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            @if (transactions.ValueKind == JsonValueKind.Array &&
+                 transactionCount > 0)
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle"
+                           id="transactionsTable">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Order ID</th>
+                                <th>Farmer ID</th>
+                                <th>Supplier ID</th>
+                                <th>Amount</th>
+                                <th>Payment Method</th>
+                                <th>Payment Date</th>
+                                <th>Status</th>
+                                <th>Reference</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in transactions.EnumerateArray())
+                            {
+                                int transactionId =
+                                    item.TryGetProperty("financialTransactionId", out var tid)
+                                        ? tid.GetInt32() : 0;
+
+                                int orderId =
+                                    item.TryGetProperty("orderId", out var oid)
+                                        ? oid.GetInt32() : 0;
+
+                                int farmerId =
+                                    item.TryGetProperty("farmerId", out var fid)
+                                        ? fid.GetInt32() : 0;
+
+                                int supplierId =
+                                    item.TryGetProperty("supplierId", out var sid)
+                                        ? sid.GetInt32() : 0;
+
+                                decimal amount =
+                                    item.TryGetProperty("amount", out var amt)
+                                        ? amt.GetDecimal() : 0;
+
+                                string paymentMethod =
+                                    item.TryGetProperty("paymentMethod", out var method)
+                                        ? method.GetString() ?? "-"
+                                        : "-";
+
+                                string paymentStatus =
+                                    item.TryGetProperty("paymentStatus", out var status)
+                                        ? status.GetString() ?? "-"
+                                        : "-";
+
+                                string referenceNumber =
+                                    item.TryGetProperty("referenceNumber", out var reference)
+                                        ? reference.GetString() ?? "-"
+                                        : "-";
+
+                                string paymentDate = "-";
+
+                                if (item.TryGetProperty("paymentDate", out var date) &&
+                                    date.ValueKind == JsonValueKind.String &&
+                                    DateTime.TryParse(date.GetString(), out var parsedDate))
+                                {
+                                    paymentDate = parsedDate.ToLocalTime()
+                                        .ToString("dd MMM yyyy, hh:mm tt");
+                                }
+
+                                string badgeClass = paymentStatus switch
+                                {
+                                    "Completed" => "bg-success",
+                                    "Pending" => "bg-warning text-dark",
+                                    "Failed" => "bg-danger",
+                                    "Refunded" => "bg-secondary",
+                                    _ => "bg-light text-dark"
+                                };
+
+                                <tr>
+                                    <td>@transactionId</td>
+                                    <td>@orderId</td>
+                                    <td>@farmerId</td>
+                                    <td>@supplierId</td>
+                                    <td class="fw-semibold">
+                                        @amount.ToString("N2")
+                                    </td>
+                                    <td>@paymentMethod</td>
+                                    <td>@paymentDate</td>
+
+                                    <td>
+                                        <span class="badge @badgeClass">
+                                            @paymentStatus
+                                        </span>
+                                    </td>
+
+                                    <td>@referenceNumber</td>
+
+                                    <td>
+                                        @if (paymentStatus == "Pending")
+                                        {
+                                            <form asp-controller="Admin"
+                                                  asp-action="UpdatePaymentStatus"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@transactionId" />
+
+                                                <input type="hidden"
+                                                       name="paymentStatus"
+                                                       value="Completed" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-success mb-1">
+                                                    Complete
+                                                </button>
+                                            </form>
+
+                                            <form asp-controller="Admin"
+                                                  asp-action="UpdatePaymentStatus"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@transactionId" />
+
+                                                <input type="hidden"
+                                                       name="paymentStatus"
+                                                       value="Failed" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-danger mb-1">
+                                                    Failed
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (paymentStatus == "Completed")
+                                        {
+                                            <form asp-controller="Admin"
+                                                  asp-action="UpdatePaymentStatus"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@transactionId" />
+
+                                                <input type="hidden"
+                                                       name="paymentStatus"
+                                                       value="Refunded" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-secondary mb-1">
+                                                    Refund
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No actions</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else if (string.IsNullOrEmpty(error))
+            {
+                <div class="text-center py-5">
+                    <h5 class="text-muted">
+                        No financial transactions found.
+                    </h5>
+                    <p class="text-muted mb-0">
+                        Create a payment using the form above.
+                    </p>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("transactionSearch")
+            ?.addEventListener("keyup", function () {
+
+                const searchValue = this.value.toLowerCase();
+
+                document.querySelectorAll("#transactionsTable tbody tr")
+                    .forEach(row => {
+
+                        const rowText = row.innerText.toLowerCase();
+
+                        row.style.display =
+                            rowText.includes(searchValue) ? "" : "none";
+                    });
+            });
+    </script>
+}
+
+@{
+    document?.Dispose();
+}

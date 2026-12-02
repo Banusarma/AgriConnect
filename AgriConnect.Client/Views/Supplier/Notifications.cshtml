@@ -1,0 +1,164 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Supplier Notifications";
+
+    var notifications = new List<JsonElement>();
+
+    try
+    {
+        if (ViewBag.Notifications != null)
+        {
+            notifications = JsonSerializer.Deserialize<List<JsonElement>>(
+                ViewBag.Notifications.ToString() ?? "[]"
+            ) ?? new List<JsonElement>();
+        }
+    }
+    catch
+    {
+        notifications = new List<JsonElement>();
+    }
+}
+
+<h2>My Notifications</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (ViewBag.ApiError != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.ApiError
+    </div>
+}
+
+<hr />
+
+<h4 class="mt-4">Notification List</h4>
+
+@if (notifications.Count > 0)
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Notification ID</th>
+                    <th>Order ID</th>
+                    <th>Message</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var notification in notifications)
+                {
+                    int notificationId = notification
+                        .GetProperty("notificationId").GetInt32();
+
+                    int orderId = notification
+                        .GetProperty("orderId").GetInt32();
+
+                    string message = notification
+                        .GetProperty("message").GetString() ?? "";
+
+                    bool isRead = notification
+                        .GetProperty("isRead").GetBoolean();
+
+                    string createdAt = "";
+
+                    if (notification.TryGetProperty(
+                        "createdAt", out var dateElement)
+                        && DateTime.TryParse(
+                            dateElement.ToString(), out DateTime date))
+                    {
+                        createdAt = date.ToLocalTime()
+                            .ToString("yyyy-MM-dd HH:mm");
+                    }
+
+                    <tr>
+                        <td>@notificationId</td>
+
+                        <td>@orderId</td>
+
+                        <td>@message</td>
+
+                        <td>@createdAt</td>
+
+                        <td>
+                            @if (isRead)
+                            {
+                                <span class="badge bg-success">
+                                    Read
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Unread
+                                </span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (!isRead)
+                            {
+                                <form asp-controller="Supplier"
+                                      asp-action="MarkNotificationAsRead"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@notificationId" />
+
+                                    <button type="submit"
+                                            class="btn btn-primary btn-sm">
+                                        Mark as Read
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted">
+                                    Completed
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        You do not have any notifications yet.
+    </div>
+}
+
+<a asp-controller="Supplier"
+   asp-action="Dashboard"
+   class="btn btn-secondary mt-3">
+    Back to Dashboard
+</a>

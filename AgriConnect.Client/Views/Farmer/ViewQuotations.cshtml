@@ -1,0 +1,182 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Supplier Quotations";
+
+    var quotationsJson = ViewBag.Quotations as string ?? "[]";
+    JsonDocument? document = null;
+    JsonElement quotations = default;
+    bool validJson = true;
+
+    try
+    {
+        document = JsonDocument.Parse(quotationsJson);
+        quotations = document.RootElement;
+    }
+    catch
+    {
+        validJson = false;
+    }
+}
+
+<div class="container mt-4">
+
+    <h2>Supplier Quotations</h2>
+
+    <p>
+        Compare supplier prices, available quantities and delivery times
+        for your supply request.
+    </p>
+
+    <a asp-action="SupplyRequests"
+       class="btn btn-secondary mb-3">
+        Back to Supply Requests
+    </a>
+
+    <div class="card p-3">
+
+        <h5>Request ID: @ViewBag.RequestId</h5>
+
+        @if (!validJson)
+        {
+            <div class="alert alert-danger mt-3">
+                Unable to read supplier quotation information.
+            </div>
+        }
+        else if (quotations.ValueKind != JsonValueKind.Array ||
+                 quotations.GetArrayLength() == 0)
+        {
+            <div class="alert alert-info mt-3">
+                No supplier quotations have been submitted for this request yet.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive mt-3">
+
+                <table class="table table-bordered table-striped">
+
+                    <thead>
+                        <tr>
+                            <th>Supplier ID</th>
+                            <th>Offered Price</th>
+                            <th>Available Quantity</th>
+                            <th>Delivery Days</th>
+                            <th>Delivery Charge</th>
+                            <th>Total Cost</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var quotation in quotations.EnumerateArray())
+                        {
+                            var price = quotation.GetProperty("offeredPrice").GetDecimal();
+
+                            var deliveryCharge = quotation.GetProperty("deliveryCharge").GetDecimal();
+
+                            // Total cost calculation will be reviewed in Task 2.
+                            var requestedQuantity = Convert.ToDecimal(ViewBag.RequestedQuantity);
+
+                            var totalCost = (requestedQuantity * price) + deliveryCharge;
+
+                            var status = quotation.GetProperty("responseStatus").GetString() ?? "Pending";
+
+                            <tr>
+                                <td>
+                                    @quotation.GetProperty("supplierId").GetInt32()
+                                </td>
+
+                                <td>
+                                    @price.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @quotation.GetProperty("availableQuantity").GetDecimal()
+                                </td>
+
+                                <td>
+                                    @quotation.GetProperty("estimatedDeliveryDays").GetInt32()
+                                </td>
+
+                                <td>
+                                    @deliveryCharge.ToString("N2")
+                                </td>
+
+                                <td>
+                                    <strong>@totalCost.ToString("N2")</strong>
+                                </td>
+
+                                <td>
+                                    @if (status.Equals("Verified", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge bg-success">
+                                            Approved
+                                        </span>
+                                    }
+                                    else if (status.Equals("Rejected", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge bg-danger">
+                                            Rejected
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (status.Equals("Verified", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <a asp-controller="Farmer"
+                                           asp-action="ConfirmOrder"
+                                           asp-route-requestId="@ViewBag.RequestId"
+                                           asp-route-responseId="@quotation.GetProperty("responseId").GetInt32()"
+                                           class="btn btn-sm btn-success">
+                                            Select Supplier
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            Not available
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="text-muted">
+                Compare the available quantity and delivery time before
+                selecting a supplier.
+            </p>
+            <p class="text-muted">
+                Total cost is calculated using the requested quantity multiplied
+                by the offered price per unit, plus the delivery charge.
+            </p>
+        }
+
+    </div>
+
+</div>
+
+@{
+    document?.Dispose();
+}

@@ -1,0 +1,202 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@model AgriConnect.Client.Models.SupplierProductViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Supplier Products";
+
+    var products = new List<JsonElement>();
+
+    try
+    {
+        if (ViewBag.Products != null)
+        {
+            products = JsonSerializer.Deserialize<List<JsonElement>>(
+                ViewBag.Products.ToString()
+            ) ?? new List<JsonElement>();
+        }
+    }
+    catch
+    {
+        products = new List<JsonElement>();
+    }
+}
+
+<h2>Supplier Products</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@if (ViewBag.ApiError != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.ApiError
+    </div>
+}
+
+<h4 class="mt-4">Add New Product</h4>
+
+<form asp-action="CreateProduct" method="post">
+
+    <div class="mb-3">
+        <label asp-for="ProductName" class="form-label"></label>
+        <input asp-for="ProductName" class="form-control" />
+        <span asp-validation-for="ProductName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Category" class="form-label"></label>
+        <input asp-for="Category" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Unit" class="form-label"></label>
+        <input asp-for="Unit" class="form-control" />
+        <span asp-validation-for="Unit" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="UnitPrice" class="form-label"></label>
+        <input asp-for="UnitPrice"
+               class="form-control"
+               type="number"
+               step="0.01" />
+        <span asp-validation-for="UnitPrice" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="AvailableStock" class="form-label"></label>
+        <input asp-for="AvailableStock"
+               class="form-control"
+               type="number"
+               step="0.01" />
+        <span asp-validation-for="AvailableStock" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Add Product
+    </button>
+
+</form>
+
+<hr />
+
+<h4 class="mt-4">My Products</h4>
+
+@if (products.Count > 0)
+{
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-striped">
+
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Unit</th>
+                    <th>Unit Price</th>
+                    <th>Available Stock</th>
+                    <th>Availability</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var product in products)
+                {
+                    <tr>
+                        <td>
+                            @product.GetProperty("productName").GetString()
+                        </td>
+
+                        <td>
+                            @(product.TryGetProperty("category", out var category)
+                                ? category.GetString()
+                                : "-")
+                        </td>
+
+                        <td>
+                            @product.GetProperty("unit").GetString()
+                        </td>
+
+                        <td>
+                            @product.GetProperty("unitPrice").ToString()
+                        </td>
+
+                        <td>
+                            @product.GetProperty("availableStock").ToString()
+                        </td>
+
+                        <td>
+                            @(product.TryGetProperty("isAvailable", out var available)
+                                ? (available.GetBoolean()
+                                    ? "Available"
+                                    : "Unavailable")
+                                : "-")
+                        </td>
+
+                        <td>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+
+                                <a asp-action="EditProduct"
+                                   asp-route-id="@product.GetProperty("productId").GetInt32()"
+                                   class="btn btn-primary btn-sm"
+                                   style="height:34px; padding:5px 12px; margin:0; white-space:nowrap;">
+                                    Edit
+                                </a>
+
+                                <form asp-action="DeleteProduct"
+                                      method="post"
+                                      class="table-action-form">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@product.GetProperty("productId").GetInt32()" />
+
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm"
+                                            style="height:34px; padding:5px 12px; margin:0; white-space:nowrap;">
+                                        Delete
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+}
+else
+{
+    <p class="text-muted">
+        No products have been added yet.
+    </p>
+}

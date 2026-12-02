@@ -1,0 +1,95 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@model AgriConnect.Client.Models.CropListingViewModel
+
+@{
+    ViewData["Title"] = "Edit Crop Listing";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm p-4">
+
+        <h2>Edit Crop Listing</h2>
+
+        <p class="text-muted">
+            Update your crop listing details.
+        </p>
+
+        <form asp-action="EditCropListing" method="post">
+
+            <input type="hidden"
+                   name="id"
+                   value="@ViewBag.CropListingId" />
+
+            <div class="mb-3">
+                <label asp-for="CropName" class="form-label"></label>
+                <input asp-for="CropName" class="form-control" />
+                <span asp-validation-for="CropName"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="QuantityAvailable"
+                       class="form-label"></label>
+                <input asp-for="QuantityAvailable"
+                       class="form-control" />
+                <span asp-validation-for="QuantityAvailable"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Unit" class="form-label"></label>
+                <input asp-for="Unit" class="form-control" />
+                <span asp-validation-for="Unit"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PricePerUnit"
+                       class="form-label"></label>
+                <input asp-for="PricePerUnit"
+                       class="form-control" />
+                <span asp-validation-for="PricePerUnit"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Location" class="form-label"></label>
+                <input asp-for="Location" class="form-control" />
+                <span asp-validation-for="Location"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="HarvestDate"
+                       class="form-label"></label>
+                <input asp-for="HarvestDate"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="HarvestDate"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Save Changes
+            </button>
+
+            <a asp-action="CropListings"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

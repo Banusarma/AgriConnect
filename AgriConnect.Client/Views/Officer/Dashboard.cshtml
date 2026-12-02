@@ -1,0 +1,42 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@{
+    ViewData["Title"] = "Officer Dashboard";
+}
+
+<h2 class="mb-2">Officer Dashboard</h2>
+
+<p class="text-muted">
+    Welcome, @(ViewBag.Name ?? "Officer")!
+</p>
+
+<p>
+    Review farmers' supply requests and manage supply verifications.
+</p>
+
+<div class="row mt-4">
+
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Supply Verifications</h5>
+
+                <p class="card-text">
+                    View farmers' supply requests and submit verification
+                    decisions with remarks.
+                </p>
+
+                <a asp-controller="Officer"
+                   asp-action="Verifications"
+                   class="btn btn-success">
+                    Manage Supply Verifications
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>

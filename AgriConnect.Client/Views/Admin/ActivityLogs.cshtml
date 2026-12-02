@@ -1,0 +1,92 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "System Activity Logs";
+
+    var logs = new List<JsonElement>();
+
+    try
+    {
+        if (ViewBag.Logs != null)
+        {
+            logs = JsonSerializer.Deserialize<List<JsonElement>>(
+                ViewBag.Logs.ToString()
+            ) ?? new List<JsonElement>();
+        }
+    }
+    catch
+    {
+        logs = new List<JsonElement>();
+    }
+
+}
+
+<h2>System Activity Logs</h2>
+
+<p class="text-muted">
+    View and monitor activities performed by users in the AgriConnect system.
+</p>
+
+@if (ViewBag.ApiError != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.ApiError
+    </div>
+}
+@if (logs.Count > 0)
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Log ID</th>
+                    <th>User ID</th>
+                    <th>User Role</th>
+                    <th>Activity Type</th>
+                    <th>Activity Description</th>
+                    <th>Activity Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var log in logs)
+                {
+                    <tr>
+                        <td>@log.GetProperty("logId").ToString()</td>
+                        <td>
+                            @(log.TryGetProperty("userId", out var userId)
+                                ? userId.ToString() : "-")
+                        </td>
+                        <td>
+                            @(log.TryGetProperty("userRole", out var role)
+                                ? role.ToString() : "-")
+                        </td>
+                        <td>@log.GetProperty("activityType").GetString()</td>
+                        <td>
+                            @(log.TryGetProperty("activityDescription", out var description)
+                                ? description.ToString() : "-")
+                        </td>
+                        <td>
+                            @(log.TryGetProperty("activityDate", out var date)
+                                   && date.ValueKind != JsonValueKind.Null
+                                   ? DateTime.Parse(date.ToString()).ToString("yyyy-MM-dd HH:mm")
+                                   : "-")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        No activity logs are currently available.
+    </div>
+}

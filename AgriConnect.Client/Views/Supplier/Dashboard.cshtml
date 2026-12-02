@@ -1,0 +1,82 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+@{
+    ViewData["Title"] = "Supplier Dashboard";
+}
+
+<h2 class="mb-2">Supplier Dashboard</h2>
+
+<p class="text-muted">
+    Welcome, @ViewBag.Name!
+</p>
+
+<p>
+    Manage your products and respond to farmers' supply requests.
+</p>
+
+<div class="row mt-4">
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">My Products</h5>
+
+                <p class="card-text">
+                    Add and view your available agricultural products.
+                </p>
+
+                <a asp-controller="Supplier"
+                   asp-action="Products"
+                   class="btn btn-success">
+                    Manage Products
+                </a>
+                <a asp-controller="Supplier"
+                   asp-action="MyOrders"
+                   class="btn btn-primary">
+                    My Orders
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Supply Requests</h5>
+
+                <p class="card-text">
+                    View farmers' requests and submit your offers.
+                </p>
+
+                <a asp-controller="Supplier"
+                   asp-action="SupplyRequests"
+                   class="btn btn-primary">
+                    View Supply Requests
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">My Responses</h5>
+
+                <p class="card-text">
+                    View the responses you have submitted to farmers.
+                </p>
+
+                <a asp-controller="Supplier"
+                   asp-action="MyResponses"
+                   class="btn btn-info">
+                    View My Responses
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>

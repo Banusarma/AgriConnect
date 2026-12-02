@@ -1,0 +1,95 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h2 class="mb-2">Admin Dashboard</h2>
+
+<p class="text-muted">
+    Welcome, @ViewBag.Name!
+</p>
+
+<p>
+    Manage users, monitor activities and manage orders across the AgriConnect system.
+</p>
+
+<div class="row mt-4">
+
+    <!-- User Management -->
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">User Management</h5>
+
+                <p class="card-text">
+                    View and manage user records in the system.
+                </p>
+
+                <a asp-controller="Admin"
+                   asp-action="Users"
+                   class="btn btn-success">
+                    Manage Users
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Activity Logs -->
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">System Activity Logs</h5>
+
+                <p class="card-text">
+                    Monitor activities recorded in AgriConnect.
+                </p>
+
+                <a asp-controller="Admin"
+                   asp-action="ActivityLogs"
+                   class="btn btn-primary">
+                    View Activity Logs
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Transactions -->
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Order Transactions</h5>
+
+                <p class="card-text">
+                    View and monitor orders created by Farmers
+                    and processed by Suppliers.
+                </p>
+
+                <a asp-controller="Admin"
+                   asp-action="Orders"
+                   class="btn btn-success">
+                    View Orders
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Financial Transactions -->
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Financial Transactions</h5>
+
+                <p class="card-text">
+                    View and manage payment records and
+                    monitor financial transactions.
+                </p>
+
+                <a asp-controller="Admin"
+                   asp-action="FinancialTransactions"
+                   class="btn btn-primary">
+                    View Financial Transactions
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,114 @@
+﻿
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - AgriConnect</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+
+            <a class="navbar-brand"
+               asp-controller="Home"
+               asp-action="Index">
+                AgriConnect
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+
+                <div class="navbar-nav ms-auto">
+
+                    <a class="nav-link"
+                       asp-controller="Home"
+                       asp-action="Index">
+                        Home
+                    </a>
+
+                    @if (Context.Session.GetString("UserRole") == "Farmer")
+                    {
+                        <a class="nav-link" asp-controller="Farmer" asp-action="Dashboard">Dashboard</a>
+                        <a class="nav-link" asp-controller="Farmer" asp-action="SupplyRequests">Supply Requests</a>
+                        <a class="nav-link" asp-controller="Farmer" asp-action="CropListings">Crop Listings</a>
+                    }
+                    else if (Context.Session.GetString("UserRole") == "Supplier")
+                    {
+                        <a class="nav-link" asp-controller="Supplier" asp-action="Dashboard">Dashboard</a>
+                        <a class="nav-link" asp-controller="Supplier" asp-action="Products">Products</a>
+                        <a class="nav-link" asp-controller="Supplier" asp-action="SupplyRequests">Supply Requests</a>
+                        <a class="nav-link" asp-controller="Supplier" asp-action="MyResponses">My Responses</a>
+                    }
+                    else if (Context.Session.GetString("UserRole") == "Officer")
+                    {
+                        <a class="nav-link" asp-controller="Officer" asp-action="Dashboard">Dashboard</a>
+                        <a class="nav-link" asp-controller="Officer" asp-action="Verifications">Verifications</a>
+                    }
+                    else if (Context.Session.GetString("UserRole") == "Admin")
+                    {
+                        <a class="nav-link" asp-controller="Admin" asp-action="Dashboard">Dashboard</a>
+                        <a class="nav-link" asp-controller="Admin" asp-action="Users">Users</a>
+                        <a class="nav-link" asp-controller="Admin" asp-action="ActivityLogs">Activity Logs</a>
+                    }
+
+                    @if (Context.Session.GetString("UserRole") != null)
+                    {
+                        <span class="nav-link">
+                            @Context.Session.GetString("UserName")
+                        </span>
+
+                        <form asp-controller="Account"
+                              asp-action="Logout"
+                              method="post"
+                              class="d-inline">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="nav-link btn btn-link">
+                                Logout
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="nav-link"
+                           asp-controller="Account"
+                           asp-action="Login">
+                            Login
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        @RenderBody()
+    </main>
+
+    <footer class="text-center mt-5 mb-3">
+        <p>AgriConnect - Agriculture Management System</p>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

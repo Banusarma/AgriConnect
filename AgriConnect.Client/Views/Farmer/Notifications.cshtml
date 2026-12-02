@@ -1,0 +1,148 @@
+﻿@using System.Text.Json
+
+@{
+    ViewData["Title"] = "My Notifications";
+
+    var notifications = new List<JsonElement>();
+    bool validJson = true;
+
+    try
+    {
+        if (ViewBag.Notifications != null)
+        {
+            using var document =
+                JsonDocument.Parse(ViewBag.Notifications.ToString());
+
+            if (document.RootElement.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in document.RootElement.EnumerateArray())
+                {
+                    notifications.Add(item.Clone());
+                }
+            }
+        }
+    }
+    catch
+    {
+        validJson = false;
+    }
+}
+
+<div class="container mt-4">
+
+    <h2>My Notifications</h2>
+
+    <p class="text-muted">
+        View updates about your supply orders.
+    </p>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Message"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (ViewBag.ApiError != null)
+    {
+        <div class="alert alert-warning">
+            @ViewBag.ApiError
+        </div>
+    }
+
+    @if (!validJson)
+    {
+        <div class="alert alert-danger">
+            Unable to read notification information.
+        </div>
+    }
+    else if (notifications.Count == 0)
+    {
+        <div class="alert alert-info">
+            You have no notifications yet.
+        </div>
+    }
+    else
+    {
+        @foreach (var notification in notifications)
+        {
+            int id = notification.GetProperty("notificationId").GetInt32();
+
+            bool isRead = notification.GetProperty("isRead").GetBoolean();
+
+            <div class="card mb-3">
+                <div class="card-body">
+
+                    <h5>
+                        @if (!isRead)
+                        {
+                            <span class="badge bg-primary">
+                                New
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+                                Read
+                            </span>
+                        }
+                    </h5>
+
+                    <p>
+                        @notification.GetProperty("message").GetString()
+                    </p>
+
+                    <small class="text-muted">
+                        Order ID:
+                        @notification.GetProperty("orderId").GetInt32()
+                    </small>
+
+                    <br />
+
+                    <small class="text-muted">
+                        @{
+                            var createdAt =
+                                notification.GetProperty("createdAt").GetDateTime();
+                        }
+
+                        @createdAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                    </small>
+
+                    @if (!isRead)
+                    {
+                        <form asp-action="MarkNotificationAsRead"
+                              method="post"
+                              class="mt-2">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="id"
+                                   value="@id" />
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-primary">
+                                Mark as Read
+                            </button>
+
+                        </form>
+                    }
+
+                </div>
+            </div>
+        }
+    }
+
+    <a asp-action="Dashboard"
+       class="btn btn-secondary">
+        Back to Dashboard
+    </a>
+
+</div>
